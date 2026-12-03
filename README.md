@@ -43,8 +43,12 @@ that layout asks for itself, as NextionDriver did, so it needs nothing else:
 - The modes MMDVM-Host has enabled (A1-A6) and its networks with their
   gateways running, by MMDVM-Info's list of programs, and the internet (N0-N6).
 - The free space of the disk (t23), and talkgroup names (t9 slot 1, t8 slot 2)
-  from the GroupsFile set in [Nextion].
-- Callers' details (t13-t17 DMR, t18-t19 NXDN) from DMRIdFile and NXDNIdFile in
+  from the GroupsFile set in [Nextion]; for a private call, "Private
+  <callsign>" from DMRIdFile.
+- Status 24 after the MMDVM page's fields (as it starts, when the CPU fields
+  are sent again while idle, and when the screen asks for the page again).
+- Callers' details (DMR slot 1 t18-t22, status 68; slot 2 t13-t17, status 78;
+  NXDN t18-t19) from DMRIdFile and NXDNIdFile in
   [Nextion]: the same files as MMDVM-Host's [DMR Id Lookup] and [NXDN Id Lookup]
   (DMRIds.dat or RadioID's user.csv, and NXDN.csv), read on disk as each call
   starts, not loaded into memory.
