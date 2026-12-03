@@ -303,8 +303,12 @@ void CNextion::setErrorInt()
 		sendCommand(command);
 	}
 
-	::snprintf(command, sizeof(command), "t0.txt=\"ERROR\"");
+	// The error text (13), then the status (14): MMDVM-Host gives no
+	// text, so both say ERROR
+	sendCommand("t0.txt=\"ERROR\"");
 	sendCommandAction(13U);
+	sendCommand("t1.txt=\"ERROR\"");
+	sendCommandAction(14U);
 
 	m_clockDisplayTimer.stop();
 
@@ -478,12 +482,9 @@ void CNextion::writeDMRInt(unsigned int slotNo, const std::string& src, bool gro
 
 		sendCommand(text);
 
-		// Layout 3: the caller's details with them, and the slot's talker
-		// alias (t8) cleared until one comes
-		if (m_screenLayout & LAYOUT_DIY) {
+		// Layout 3: the caller's details with them
+		if (m_screenLayout & LAYOUT_DIY)
 			sendDMRCaller(slotNo);
-			sendCommand("t8.txt=\"\"");
-		}
 
 		sendCommandAction(62U);
 
@@ -504,10 +505,8 @@ void CNextion::writeDMRInt(unsigned int slotNo, const std::string& src, bool gro
 
 		sendCommand(text);
 
-		if (m_screenLayout & LAYOUT_DIY) {
+		if (m_screenLayout & LAYOUT_DIY)
 			sendDMRCaller(slotNo);
-			sendCommand("t9.txt=\"\"");
-		}
 
 		sendCommandAction(70U);
 
@@ -900,8 +899,10 @@ void CNextion::writeCPUInt(float temperature, float frequency, float load)
 
 	// Only the CPU fields: drawing the whole idle page again would show
 	// the layout's start-up texts until every field has come again.
-	if ((m_screenLayout & LAYOUT_DIY) && (m_mode == MODE_IDLE))
+	if ((m_screenLayout & LAYOUT_DIY) && (m_mode == MODE_IDLE)) {
 		sendCPU();
+		sendCommandAction(24U);
+	}
 }
 
 void CNextion::sendCPU()
@@ -1585,8 +1586,17 @@ bool CNextion::isRunning(const char* name1, const char* name2) const
 // gateways running, and the internet (an address) (N0-N6), green or grey.
 void CNextion::sendModes(bool direct)
 {
-	if (!m_modesKnown)
+	// Status 24 follows the MMDVM page's fields whether or not the modes are
+	// known yet (as NextionDriver sent it): layouts act on it
+	if (!m_modesKnown) {
+		if (direct) {
+			queueCommand("MMDVM.status.val=24");
+			queueCommand("click S0,1");
+		} else {
+			sendCommandAction(24U);
+		}
 		return;
+	}
 
 	const struct {
 		const char* field;
@@ -1623,20 +1633,32 @@ void CNextion::sendModes(bool direct)
 	}
 }
 
-// A talkgroup's name: slot 1's in t9, slot 2's in t8 (as NextionDriver).
+// A talkgroup's name: slot 1's in t9, slot 2's in t8, as NextionDriver sent
+// them and the layouts made for it read them. A private call shows who it is
+// to, "Private <callsign>", from the DMR ID list (as NextionDriver).
 void CNextion::sendTGName(unsigned int slotNo, bool group, unsigned int dst)
 {
-	if (!(m_screenLayout & LAYOUT_DIY) || m_groupsFile.empty())
+	if (!(m_screenLayout & LAYOUT_DIY))
 		return;
 
 	std::string name;
 	if (group) {
+		if (m_groupsFile.empty())
+			return;
+
 		auto it = m_groups.find(dst);
 		if (it != m_groups.end())
 			name = it->second;
+	} else {
+		if (m_dmrIds == nullptr)
+			return;
+
+		CIdEntry entry;
+		if (m_dmrIds->find(dst, entry) && !entry.callsign.empty())
+			name = "Private " + clean(entry.callsign);
 	}
 
-	sendCommand(std::string(slotNo == 1U ? "t8" : "t9") + ".txt=\"" + name + "\"");
+	sendCommand(std::string(slotNo == 1U ? "t9" : "t8") + ".txt=\"" + name + "\"");
 }
 
 // The talkgroup names: a JSON object ({"91": "Worldwide", ...}, as
@@ -1772,23 +1794,22 @@ void CNextion::writeNXDNCallerInt(unsigned int id)
 		m_nxdnCaller.callsign = std::to_string(id);
 }
 
-// On the DMR page t13 callsign, t15 city, t16 state, t17 country, and the
-// caller's name in the slot's own field so the two timeslots do not overwrite
-// each other: TS1 t19, TS2 t14 (status 78).
+// On the DMR page, as NextionDriver sent them: slot 1's caller in t18
+// callsign, t19 name, t20 city, t21 state, t22 country (status 68); slot 2's
+// in t13-t17 (status 78).
 void CNextion::sendDMRCaller(unsigned int slotNo)
 {
 	if (!m_dmrCallerSet)
 		return;
 	m_dmrCallerSet = false;
 
-	const char* nameObj = (slotNo == 1U) ? "t19" : "t14";
+	const unsigned int first = (slotNo == 1U) ? 18U : 13U;
+	const std::string values[] = {m_dmrCaller.callsign, m_dmrCaller.name, m_dmrCaller.city, m_dmrCaller.state, m_dmrCaller.country};
 
-	sendCommand("t13.txt=\"" + clean(m_dmrCaller.callsign) + "\"");
-	sendCommand(std::string(nameObj) + ".txt=\"" + clean(m_dmrCaller.name) + "\"");
-	sendCommand("t15.txt=\"" + clean(m_dmrCaller.city) + "\"");
-	sendCommand("t16.txt=\"" + clean(m_dmrCaller.state) + "\"");
-	sendCommand("t17.txt=\"" + clean(m_dmrCaller.country) + "\"");
-	sendCommandAction(78U);
+	for (unsigned int i = 0U; i < 5U; i++)
+		sendCommand("t" + std::to_string(first + i) + ".txt=\"" + clean(values[i]) + "\"");
+
+	sendCommandAction((slotNo == 1U) ? 68U : 78U);
 }
 
 // On the other pages t18 callsign, t19 name (status 68).
