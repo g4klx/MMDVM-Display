@@ -359,13 +359,13 @@ void COLED::writeDMRInt(unsigned int slotNo,const std::string& src, bool group, 
 	// if single slot, use lines 2-3
 	if (m_duplex) {
 		if (slotNo == 1U) {
-			m_display.fillRect(0, OLED_LINE2, m_display.width(), 40, BLACK);
+			m_display.fillRect(0, OLED_LINE2, m_display.width(), OLED_LINE4 - OLED_LINE2, BLACK);
 			m_display.setCursor(0, OLED_LINE2);
 			m_display.printf("%s",src.c_str());
 			m_display.setCursor(0, OLED_LINE3);
 			m_display.printf("Slot: %i %s %s%u", slotNo, type.c_str(), group ? "TG: " : "", dst);
 		} else {
-			m_display.fillRect(0, OLED_LINE4, m_display.width(), 40, BLACK);
+			m_display.fillRect(0, OLED_LINE4, m_display.width(), OLED_LINE6 - OLED_LINE4, BLACK);
 			m_display.setCursor(0, OLED_LINE4);
 			m_display.printf("%s", src.c_str());
 			m_display.setCursor(0, OLED_LINE5);
@@ -394,11 +394,11 @@ void COLED::clearDMRInt(unsigned int slotNo)
 	// if single slot, use lines 2-3
 	if (m_duplex){
 		if (slotNo == 1U) {
-			m_display.fillRect(0, OLED_LINE3, m_display.width(), 40, BLACK);
+			m_display.fillRect(0, OLED_LINE3, m_display.width(), OLED_LINE4 - OLED_LINE3, BLACK);
 			m_display.setCursor(0, OLED_LINE3);
 			m_display.print("Slot: 1 Standby");
 		} else {
-			m_display.fillRect(0, OLED_LINE5, m_display.width(), 40, BLACK);
+			m_display.fillRect(0, OLED_LINE5, m_display.width(), OLED_LINE6 - OLED_LINE5, BLACK);
 			m_display.setCursor(0, OLED_LINE5);
 			m_display.print("Slot: 2 Standby");
 		}
