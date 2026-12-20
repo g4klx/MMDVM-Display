@@ -30,7 +30,7 @@
 #include <cassert>
 #include <cstring>
 
-const std::string& LISTENING = "Listening                               ";
+const char*        LISTENING = "Listening                               ";
 const std::string& DEADSPACE = "                                        ";
 
 char        m_buffer1[128U];
