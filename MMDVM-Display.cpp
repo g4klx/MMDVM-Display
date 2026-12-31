@@ -85,7 +85,7 @@ static void sigHandler1(int signum)
 	m_signal = signum;
 }
 
-static void sigHandler2(int signum)
+static void sigHandler2(int /*signum*/)
 {
 	m_reload = true;
 }
@@ -546,14 +546,14 @@ bool CMMDVMDisplay::createDisplay()
 #endif
 #if defined(USE_OLED)
 	} else if (type == "OLED") {
-		unsigned char type       = m_conf.getOLEDType();
+		unsigned char oledType   = m_conf.getOLEDType();
 		unsigned char brightness = m_conf.getOLEDBrightness();
 		bool          invert     = m_conf.getOLEDInvert();
 		bool          scroll     = m_conf.getOLEDScroll();
 		bool          rotate     = m_conf.getOLEDRotate();
 		bool          logosaver  = m_conf.getOLEDLogoScreensaver();
 
-		m_display = new COLED(type, brightness, invert, scroll, rotate, logosaver);
+		m_display = new COLED(oledType, brightness, invert, scroll, rotate, logosaver);
 #endif
 	} else if (type == "Dummy") {
 		m_display = new CDummy;

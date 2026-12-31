@@ -19,6 +19,7 @@
 #if defined(USE_HD44780)
 
 #include "HD44780.h"
+#include "Utils.h"
 #include "Log.h"
 
 #include <wiringPi.h>
@@ -78,81 +79,81 @@ m_rssiCount2(0U)
 }
 
 // Text-based custom character for "from"
-unsigned char fmChar[8] = 
-{ 
-	0b11100,
-	0b10000,
-	0b11000,
-	0b10000,
-	0b00101,
-	0b00111,
-	0b00101,
-	0b00101
+static unsigned char fmChar[8] =
+{
+	0x1C,	// ###..
+	0x10,	// #....
+	0x18,	// ##...
+	0x10,	// #....
+	0x05,	// ..#.#
+	0x07,	// ..###
+	0x05,	// ..#.#
+	0x05	// ..#.#
 };
 
 // Text-based custom character for "to"
-unsigned char toChar[8] = 
-{	
-	0b11100,
-	0b01000,
-	0b01000,
-	0b01000,
-	0b00010,
-	0b00101,
-	0b00101,
-	0b00010
+static unsigned char toChar[8] =
+{
+	0x1C,	// ###..
+	0x08,	// .#...
+	0x08,	// .#...
+	0x08,	// .#...
+	0x02,	// ...#.
+	0x05,	// ..#.#
+	0x05,	// ..#.#
+	0x02	// ...#.
 };
 
 // Icon-based custom character for RF traffic
-unsigned char rfChar[8] =
+static unsigned char rfChar[8] =
 {
-	0b11111,
-	0b10101,
-	0b01110,
-	0b00100,
-	0b00100,
-	0b00100,
-	0b00100,
-	0b00000
+	0x1F,	// #####
+	0x15,	// #.#.#
+	0x0E,	// .###.
+	0x04,	// ..#..
+	0x04,	// ..#..
+	0x04,	// ..#..
+	0x04,	// ..#..
+	0x00	// .....
 };
 
 // Icon-based custom character for network traffic
-unsigned char ipChar[8] =
+static unsigned char ipChar[8] =
 {
-	0b00000,
-	0b01110,
-	0b10001,
-	0b00100,
-	0b01010,
-	0b00000,
-	0b00100,
-	0b00000
+	0x00,	// .....
+	0x0E,	// .###.
+	0x11,	// #...#
+	0x04,	// ..#..
+	0x0A,	// .#.#.
+	0x00,	// .....
+	0x04,	// ..#..
+	0x00	// .....
 };
 
 // Icon-based custom character for call to talkgroup
-unsigned char tgChar[8] =
+static unsigned char tgChar[8] =
 {
-	0b01110,
-	0b10001,
-	0b10001,
-	0b10001,
-	0b01010,
-	0b01100,
-	0b10000,
-	0b00000
+	0x0E,	// .###.
+	0x11,	// #...#
+	0x11,	// #...#
+	0x11,	// #...#
+	0x0A,	// .#.#.
+	0x0C,	// .##..
+	0x10,	// #....
+	0x00	// .....
 };
 
 // Icon-based custom character for private call
-unsigned char privChar[8] =
+static unsigned char privChar[8] =
 {
-	0b00100,
-	0b00000,
-	0b11111,
-	0b01110,
-	0b01110,
-	0b01010,
-	0b01010,
-	0b00000
+	0x04,	// ..#..
+	0x00,	// .....
+	0x1F,	// #####
+	0x0E,	// .###.
+	0x0E,	// .###.
+	0x0A,	// .#.#.
+	0x0A,	// .#.#.
+	0x00	// .....
 };
 
 CHD44780::~CHD44780()
@@ -673,7 +674,7 @@ void CHD44780::clearDMRInt(unsigned int slotNo)
 	}
 }
 
-void CHD44780::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
+void CHD44780::writeFusionInt(const std::string& source, const std::string& /*dest*/, unsigned char dgid, const std::string& /*type*/, const std::string& /*origin*/)
 {
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
 	m_clockDisplayTimer.stop();           // Stop the clock display
@@ -764,7 +765,7 @@ void CHD44780::clearFusionInt()
 	}
 }
 
-void CHD44780::writeP25Int(const std::string& source, bool group, unsigned int dest, const std::string& type)
+void CHD44780::writeP25Int(const std::string& source, bool group, unsigned int dest, const std::string& /*type*/)
 {
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
 	m_clockDisplayTimer.stop();           // Stop the clock display
@@ -855,7 +856,7 @@ void CHD44780::clearP25Int()
 	}
 }
 
-void CHD44780::writeNXDNInt(const std::string& source, bool group, unsigned int dest, const std::string& type)
+void CHD44780::writeNXDNInt(const std::string& source, bool group, unsigned int dest, const std::string& /*type*/)
 {
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
 
@@ -989,7 +990,7 @@ void CHD44780::clearFMInt()
 	}
 }
 
-void CHD44780::writePOCSAGInt(uint32_t ric, const std::string& message)
+void CHD44780::writePOCSAGInt(uint32_t /*ric*/, const std::string& /*message*/)
 {
 	::lcdPosition(m_fd, m_cols - 5, m_rows - 1);
 	::lcdPuts(m_fd, "POCSG");                 //  Shortened "POCSAG TX" to 5 characters because it wraps around onto the next line (or on 16x2 displays the 1st line).
@@ -1042,11 +1043,8 @@ void CHD44780::clockInt(unsigned int ms)
 			Time = ::localtime(&currentTime);
 			
 		setlocale(LC_TIME,"");
-		// strftime() leaves the buffer undefined when the result does not fit
-		if (::strftime(m_buffer1, 128, m_timeFormat.c_str(), Time) == 0U)  // Time
-			m_buffer1[0] = '\0';
-		if (::strftime(m_buffer2, 128, m_dateFormat.c_str(), Time) == 0U)  // Date
-			m_buffer2[0] = '\0';
+		CUtils::formatTime(m_buffer1, sizeof(m_buffer1), m_timeFormat, Time);  // Time
+		CUtils::formatTime(m_buffer2, sizeof(m_buffer2), m_dateFormat, Time);  // Date
 
 		if (m_cols == 16U && m_rows == 2U) {
 			::lcdPosition(m_fd, m_cols - 10, 1);

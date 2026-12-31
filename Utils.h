@@ -15,6 +15,8 @@
 #define	Utils_H
 
 #include <string>
+#include <cstddef>
+#include <ctime>
 
 class CUtils {
 public:
@@ -22,6 +24,10 @@ public:
 	static void dump(int level, const std::string& title, const unsigned char* data, unsigned int length);
 
 	static std::string createTimestamp();
+
+	// Writes t into buffer (length bytes) in the strftime() format fmt, or
+	// leaves it empty when the result does not fit
+	static void formatTime(char* buffer, size_t length, const std::string& fmt, const struct tm* t);
 
 private:
 };

@@ -23,12 +23,12 @@
 
 #include <nlohmann/json.hpp>
 
-#define	LogDebug(fmt, ...)	Log(1U, fmt, ##__VA_ARGS__)
-#define	LogMessage(fmt, ...)	Log(2U, fmt, ##__VA_ARGS__)
-#define	LogInfo(fmt, ...)	Log(3U, fmt, ##__VA_ARGS__)
-#define	LogWarning(fmt, ...)	Log(4U, fmt, ##__VA_ARGS__)
-#define	LogError(fmt, ...)	Log(5U, fmt, ##__VA_ARGS__)
-#define	LogFatal(fmt, ...)	Log(6U, fmt, ##__VA_ARGS__)
+#define	LogDebug(...)	Log(1U, __VA_ARGS__)
+#define	LogMessage(...)	Log(2U, __VA_ARGS__)
+#define	LogInfo(...)	Log(3U, __VA_ARGS__)
+#define	LogWarning(...)	Log(4U, __VA_ARGS__)
+#define	LogError(...)	Log(5U, __VA_ARGS__)
+#define	LogFatal(...)	Log(6U, __VA_ARGS__)
 
 extern void Log(unsigned int level, const char* fmt, ...);
 

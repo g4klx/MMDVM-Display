@@ -97,3 +97,25 @@ std::string CUtils::createTimestamp()
 
 	return buffer;
 }
+
+void CUtils::formatTime(char* buffer, size_t length, const std::string& fmt, const struct tm* t)
+{
+	assert(buffer != nullptr);
+	assert(length > 0U);
+	assert(t != nullptr);
+
+	// The format is the clock's DateFormat= or TimeFormat=, from the
+	// configuration, so it cannot be a literal the compiler checks
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
+#endif
+	size_t n = ::strftime(buffer, length, fmt.c_str(), t);
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
+	// strftime() leaves the buffer undefined when the result does not fit
+	if (n == 0U)
+		buffer[0U] = '\0';
+}

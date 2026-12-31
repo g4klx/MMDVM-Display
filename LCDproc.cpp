@@ -52,6 +52,7 @@
 */
 
 #include "LCDproc.h"
+#include "Utils.h"
 #include "Log.h"
 
 #include <cstdio>
@@ -250,7 +251,7 @@ void CLCDproc::setQuitInt()
 	m_dmr = false;
 }
 
-void CLCDproc::writeDStarInt(const std::string& my1, const std::string& my2, const std::string& your, const std::string& type, const std::string& reflector)
+void CLCDproc::writeDStarInt(const std::string& my1, const std::string& my2, const std::string& your, const std::string& /*type*/, const std::string& reflector)
 {
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
@@ -298,7 +299,7 @@ void CLCDproc::clearDStarInt()
 
 // LED 1 Green 1 Red 16 Yellow 17
 
-void CLCDproc::writeDMRInt(unsigned int slotNo, const std::string& src, bool group, unsigned int dst, const std::string& type)
+void CLCDproc::writeDMRInt(unsigned int slotNo, const std::string& src, bool group, unsigned int dst, const std::string& /*type*/)
 {
 	if (!m_dmr) {
 		m_clockDisplayTimer.stop();          // Stop the clock display
@@ -377,7 +378,7 @@ void CLCDproc::clearDMRInt(unsigned int slotNo)
 
 // LED 3 Green 4 Red 64 Yellow 68
 
-void CLCDproc::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
+void CLCDproc::writeFusionInt(const std::string& source, const std::string& /*dest*/, unsigned char dgid, const std::string& /*type*/, const std::string& /*origin*/)
 {
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
@@ -412,7 +413,7 @@ void CLCDproc::clearFusionInt()
 
 // LED 2 Green 2 Red 32 Yellow 34
 
-void CLCDproc::writeP25Int(const std::string& source, bool group, unsigned int dest, const std::string& type)
+void CLCDproc::writeP25Int(const std::string& source, bool group, unsigned int dest, const std::string& /*type*/)
 {
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
@@ -447,7 +448,7 @@ void CLCDproc::clearP25Int()
 
 // LED 5 Green 16 Red 255 Yellow 255
 
-void CLCDproc::writeNXDNInt(const std::string& source, bool group, unsigned int dest, const std::string& type)
+void CLCDproc::writeNXDNInt(const std::string& source, bool group, unsigned int dest, const std::string& /*type*/)
 {
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
@@ -512,7 +513,7 @@ void CLCDproc::clearFMInt()
 	socketPrintf(m_socketfd, "output 16"); // Set LED5 color green
 }
 
-void CLCDproc::writePOCSAGInt(uint32_t ric, const std::string& message)
+void CLCDproc::writePOCSAGInt(uint32_t /*ric*/, const std::string& /*message*/)
 {
 }
 
@@ -568,11 +569,8 @@ void CLCDproc::clockInt(unsigned int ms)
 			Time = ::localtime(&currentTime);
 
 		setlocale(LC_TIME, "");
-		// strftime() leaves the buffer undefined when the result does not fit
-		if (strftime(m_displayBuffer1, 128, m_timeFormat.c_str(), Time) == 0U)  // Time
-			m_displayBuffer1[0] = '\0';
-		if (strftime(m_displayBuffer2, 128, m_dateFormat.c_str(), Time) == 0U)  // Date
-			m_displayBuffer2[0] = '\0';
+		CUtils::formatTime(m_displayBuffer1, sizeof(m_displayBuffer1), m_timeFormat, Time);  // Time
+		CUtils::formatTime(m_displayBuffer2, sizeof(m_displayBuffer2), m_dateFormat, Time);  // Date
 
 		if (m_cols < 26U && m_rows == 2U) {
 			socketPrintf(m_socketfd, "widget_set Status Time %u 2 \"%s%s\"", m_cols - 9, strlen(m_displayBuffer1) > 8 ? "" : "  ", m_displayBuffer1);
@@ -723,20 +721,20 @@ int CLCDproc::socketPrintf(int fd, const char* format, ...)
 		return -1;
 	}
 
-	if (size > BUFFER_MAX_LEN)
+	if (size >= BUFFER_MAX_LEN)
 		LogWarning("LCDproc, socketPrintf: vsnprintf truncated message");
 
 	FD_ZERO(&m_writefds);   // empty writefds 
-	FD_SET(m_socketfd, &m_writefds);
+	FD_SET(fd, &m_writefds);
 
 	m_timeout.tv_sec = 0;
 	m_timeout.tv_usec = 0;
 
-	if (select(int(m_socketfd) + 1, nullptr, &m_writefds, nullptr, &m_timeout) == -1)
+	if (select(int(fd) + 1, nullptr, &m_writefds, nullptr, &m_timeout) == -1)
 		LogError("LCDproc, error on select");
 
-	if (FD_ISSET(m_socketfd, &m_writefds)) {
-		if (::send(m_socketfd, buf, int(strlen(buf) + 1U), 0) == -1) {
+	if (FD_ISSET(fd, &m_writefds)) {
+		if (::send(fd, buf, int(strlen(buf) + 1U), 0) == -1) {
 			LogError("LCDproc, cannot send data");
 			return -1;
 		}
