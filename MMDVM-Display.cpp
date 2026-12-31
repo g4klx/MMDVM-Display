@@ -42,6 +42,7 @@
 
 #if defined(USE_HD44780)
 #include "HD44780.h"
+#include <strings.h>
 #endif
 
 #if defined(USE_OLED)
@@ -473,6 +474,7 @@ bool CMMDVMDisplay::createDisplay()
 		m_display = new CLCDproc(address, port, localPort, displayClock, utc, dateFormat, timeFormat, dimOnIdle);
 #if defined(USE_HD44780)
 	} else if (type == "HD44780") {
+		std::string interface          = m_conf.getHD44780Type();
 		unsigned int rows              = m_conf.getHD44780Rows();
 		unsigned int columns           = m_conf.getHD44780Columns();
 		std::vector<unsigned int> pins = m_conf.getHD44780Pins();
@@ -486,15 +488,44 @@ bool CMMDVMDisplay::createDisplay()
 		std::string dateFormat         = m_conf.getDateFormat();
 		std::string timeFormat         = m_conf.getTimeFormat();
 
-		if (pins.size() == 6U) {
+		// How it is connected: Type=GPIO, Adafruit or PCF8574. Not set, the
+		// build's choice (USE_ADAFRUIT_DISPLAY or USE_PCF8574_DISPLAY) or GPIO
+		if (interface.empty()) {
+#if defined(USE_ADAFRUIT_DISPLAY)
+			interface = "Adafruit";
+#elif defined(USE_PCF8574_DISPLAY)
+			interface = "PCF8574";
+#else
+			interface = "GPIO";
+#endif
+		}
+
+		HD44780_TYPE hdType = HD44780_TYPE::GPIO;
+		bool valid = true;
+		if (::strcasecmp(interface.c_str(), "GPIO") == 0) {
+			hdType = HD44780_TYPE::GPIO;
+			if (pins.size() != 6U) {
+				LogError("The HD44780 on the GPIO pins needs six Pins (rs, strb, d0, d1, d2, d3), %u given", (unsigned int)pins.size());
+				valid = false;
+			}
+		} else if (::strcasecmp(interface.c_str(), "Adafruit") == 0) {
+			hdType = HD44780_TYPE::ADAFRUIT;
+		} else if (::strcasecmp(interface.c_str(), "PCF8574") == 0) {
+			hdType = HD44780_TYPE::PCF8574;
+		} else {
+			LogError("Unknown HD44780 Type %s, it must be GPIO, Adafruit or PCF8574", interface.c_str());
+			valid = false;
+		}
+
+		if (valid) {
+			LogInfo("    Connection: %s", interface.c_str());
 			LogInfo("    Rows: %u", rows);
 			LogInfo("    Columns: %u", columns);
 
-#if defined(USE_ADAFRUIT_DISPLAY) || defined(USE_PCF8574_DISPLAY)
-			LogInfo("    Device Address: %#x", i2cAddress);
-#else
-			LogInfo("    Pins: %u,%u,%u,%u,%u,%u", pins.at(0U), pins.at(1U), pins.at(2U), pins.at(3U), pins.at(4U), pins.at(5U));
-#endif
+			if (hdType == HD44780_TYPE::GPIO)
+				LogInfo("    Pins: %u,%u,%u,%u,%u,%u", pins.at(0U), pins.at(1U), pins.at(2U), pins.at(3U), pins.at(4U), pins.at(5U));
+			else
+				LogInfo("    Device Address: %#x", i2cAddress);
 
 			LogInfo("    PWM Backlight: %s", pwm ? "yes" : "no");
 			if (pwm) {
@@ -510,7 +541,7 @@ bool CMMDVMDisplay::createDisplay()
 				LogInfo("    Time Format: %s", timeFormat.c_str());
 			}
 
-			m_display = new CHD44780(rows, columns, pins, i2cAddress, pwm, pwmPin, pwmBright, pwmDim, displayClock, utc, dateFormat, timeFormat);
+			m_display = new CHD44780(hdType, rows, columns, pins, i2cAddress, pwm, pwmPin, pwmBright, pwmDim, displayClock, utc, dateFormat, timeFormat);
 		}
 #endif
 #if defined(USE_OLED)

@@ -69,6 +69,7 @@ m_frameBufferIdleTimeout(20U),
 m_frameBufferOverlayDir(),
 m_frameBufferOverlay("default"),
 m_frameBufferVT("auto"),
+m_hd44780Type(),
 m_hd44780Rows(2U),
 m_hd44780Columns(16U),
 m_hd44780Pins(),
@@ -236,7 +237,9 @@ bool CConf::read()
 			else if (::strcmp(key, "VT") == 0)
 				m_frameBufferVT = value;
 		} else if (section == SECTION::HD44780) {
-			if (::strcmp(key, "Rows") == 0)
+			if (::strcmp(key, "Type") == 0)
+				m_hd44780Type = value;
+			else if (::strcmp(key, "Rows") == 0)
 				m_hd44780Rows = (unsigned int)::atoi(value);
 			else if (::strcmp(key, "Columns") == 0)
 				m_hd44780Columns = (unsigned int)::atoi(value);
@@ -429,6 +432,11 @@ unsigned int CConf::getFrameBufferIdleTimeout() const { return m_frameBufferIdle
 std::string  CConf::getFrameBufferOverlayDir() const { return m_frameBufferOverlayDir; }
 std::string  CConf::getFrameBufferOverlay() const { return m_frameBufferOverlay; }
 std::string  CConf::getFrameBufferVT() const { return m_frameBufferVT; }
+
+std::string CConf::getHD44780Type() const
+{
+	return m_hd44780Type;
+}
 
 unsigned int CConf::getHD44780Rows() const
 {

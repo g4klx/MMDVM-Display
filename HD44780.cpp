@@ -44,19 +44,20 @@ const unsigned int YSF_RSSI_COUNT   = 13U;   // 13 * 100ms = 1300ms
 const unsigned int P25_RSSI_COUNT   = 7U;    // 7 * 180ms = 1260ms
 const unsigned int NXDN_RSSI_COUNT  = 28U;   // 28 * 40ms = 1120ms
 
-CHD44780::CHD44780(unsigned int rows, unsigned int cols, const std::vector<unsigned int>& pins, unsigned int i2cAddress, bool pwm, unsigned int pwmPin, unsigned int pwmBright, unsigned int pwmDim, bool displayClock, bool utc, const std::string& dateFormat, const std::string& timeFormat) :
+CHD44780::CHD44780(HD44780_TYPE type, unsigned int rows, unsigned int cols, const std::vector<unsigned int>& pins, unsigned int i2cAddress, bool pwm, unsigned int pwmPin, unsigned int pwmBright, unsigned int pwmDim, bool displayClock, bool utc, const std::string& dateFormat, const std::string& timeFormat) :
 CDisplay(),
+m_type(type),
 m_callsign(),
 m_id(0U),
 m_duplex(false),
 m_rows(rows),
 m_cols(cols),
-m_rb(pins.at(0U)),
-m_strb(pins.at(1U)),
-m_d0(pins.at(2U)),
-m_d1(pins.at(3U)),
-m_d2(pins.at(4U)),
-m_d3(pins.at(5U)),
+m_rb(pins.size() == 6U ? pins.at(0U) : 0U),
+m_strb(pins.size() == 6U ? pins.at(1U) : 0U),
+m_d0(pins.size() == 6U ? pins.at(2U) : 0U),
+m_d1(pins.size() == 6U ? pins.at(3U) : 0U),
+m_d2(pins.size() == 6U ? pins.at(4U) : 0U),
+m_d3(pins.size() == 6U ? pins.at(5U) : 0U),
 m_i2cAddress(i2cAddress),
 m_pwm(pwm),
 m_pwmPin(pwmPin),
@@ -172,13 +173,17 @@ bool CHD44780::open()
 		}
 	}
 
-#ifdef USE_ADAFRUIT_DISPLAY
-	adafruitLCDSetup();
-#endif
+	switch (m_type) {
+		case HD44780_TYPE::ADAFRUIT:
+			adafruitLCDSetup();
+			break;
+		case HD44780_TYPE::PCF8574:
+			pcf8574LCDSetup();
+			break;
+		default:
+			break;
+	}
 
-#ifdef USE_PCF8574_DISPLAY
-	pcf8574LCDSetup();
-#endif
 	m_fd = ::lcdInit(m_rows, m_cols, 4, m_rb, m_strb, m_d0, m_d1, m_d2, m_d3, 0, 0, 0, 0);
 	if (m_fd == -1) {
 		LogError("Unable to open the HD44780");
@@ -198,7 +203,6 @@ bool CHD44780::open()
 	return true;
 }
 
-#ifdef USE_ADAFRUIT_DISPLAY
 void CHD44780::adafruitLCDSetup()
 {
     // The other control pins are initialised with lcdInit()
@@ -223,6 +227,10 @@ void CHD44780::adafruitLCDSetup()
 
 void CHD44780::adafruitLCDColour(ADAFRUIT_COLOUR colour)
 {
+	// Only the Adafruit plate has the RGB backlight
+	if (m_type != HD44780_TYPE::ADAFRUIT)
+		return;
+
 	switch (colour) {
 		 case ADAFRUIT_COLOUR::OFF:
 		 		::digitalWrite(AF_RED, AF_OFF);
@@ -268,39 +276,34 @@ void CHD44780::adafruitLCDColour(ADAFRUIT_COLOUR colour)
 		 	break;
 	}
 }
-#endif
 
-#ifdef USE_PCF8574_DISPLAY
 void CHD44780::pcf8574LCDSetup()
 {
 	// Initalize PFC8574
 	::pcf8574Setup(AF_BASE, m_i2cAddress);
 
 	// Turn on backlight
-	::pinMode(AF_BL, OUTPUT);
-	::digitalWrite(AF_BL, 1);
+	::pinMode(PCF_BL, OUTPUT);
+	::digitalWrite(PCF_BL, 1);
 
 	// Set LCD to write mode.
-	::pinMode(AF_RW, OUTPUT);
-	::digitalWrite(AF_RW, 0);
+	::pinMode(PCF_RW, OUTPUT);
+	::digitalWrite(PCF_RW, 0);
 
-	m_rb   = AF_RS;
-	m_strb = AF_E;
-	m_d0   = AF_D0;
-	m_d1   = AF_D1;
-	m_d2   = AF_D2;
-	m_d3   = AF_D3;
+	m_rb   = PCF_RS;
+	m_strb = PCF_E;
+	m_d0   = PCF_D0;
+	m_d1   = PCF_D1;
+	m_d2   = PCF_D2;
+	m_d3   = PCF_D3;
 }
-#endif
 
 void CHD44780::setIdleInt()
 {
 	m_clockDisplayTimer.start();          // Start the clock display in IDLE only
 	::lcdClear(m_fd);
 	
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::WHITE);
-#endif
 	if (m_pwm) {
 		if (m_pwmPin != 1U)
 			::softPwmWrite(m_pwmPin, m_pwmDim);
@@ -328,9 +331,7 @@ void CHD44780::setIdleInt()
 
 void CHD44780::setErrorInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -352,9 +353,7 @@ void CHD44780::setErrorInt()
 
 void CHD44780::setLockoutInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -376,9 +375,7 @@ void CHD44780::setLockoutInt()
 
 void CHD44780::setQuitInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -400,9 +397,7 @@ void CHD44780::setQuitInt()
 
 void CHD44780::writeDStarInt(const std::string& my1, const std::string& my2, const std::string& your, const std::string& type, const std::string& reflector)
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -470,9 +465,7 @@ void CHD44780::writeDStarRSSIInt(int rssi)
 
 void CHD44780::clearDStarInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::PURPLE);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -489,9 +482,7 @@ void CHD44780::writeDMRInt(unsigned int slotNo, const std::string& src, bool gro
 		m_clockDisplayTimer.stop();          // Stop the clock display
 		::lcdClear(m_fd);
 
-#ifdef USE_ADAFRUIT_DISPLAY
 		adafruitLCDColour(ADAFRUIT_COLOUR::GREEN);
-#endif
 		if (m_pwm) {
 			if (m_pwmPin != 1U)
 				::softPwmWrite(m_pwmPin, m_pwmBright);
@@ -532,9 +523,7 @@ void CHD44780::writeDMRInt(unsigned int slotNo, const std::string& src, bool gro
 		}
 	}
 
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	if (m_duplex) {
 		if (m_rows > 2U) {
 			::lcdPosition(m_fd, 0, (m_rows / 2) - 2);
@@ -648,9 +637,7 @@ void CHD44780::writeDMRRSSIInt(unsigned int slotNo, int rssi)
 
 void CHD44780::clearDMRInt(unsigned int slotNo)
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::PURPLE);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
 	if (m_duplex) {
@@ -688,9 +675,7 @@ void CHD44780::clearDMRInt(unsigned int slotNo)
 
 void CHD44780::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -749,9 +734,7 @@ void CHD44780::writeFusionRSSIInt(int rssi)
 
 void CHD44780::clearFusionInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::PURPLE);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
 	if (m_rows == 2U && m_cols == 16U) {
@@ -783,9 +766,7 @@ void CHD44780::clearFusionInt()
 
 void CHD44780::writeP25Int(const std::string& source, bool group, unsigned int dest, const std::string& type)
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
 
@@ -844,9 +825,7 @@ void CHD44780::writeP25RSSIInt(int rssi)
 
 void CHD44780::clearP25Int()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::PURPLE);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
 	if (m_rows == 2U && m_cols == 16U) {
@@ -878,9 +857,7 @@ void CHD44780::clearP25Int()
 
 void CHD44780::writeNXDNInt(const std::string& source, bool group, unsigned int dest, const std::string& type)
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::RED);
-#endif
 
 	m_clockDisplayTimer.stop();           // Stop the clock display
 	::lcdClear(m_fd);
@@ -939,9 +916,7 @@ void CHD44780::writeNXDNRSSIInt(int rssi)
 
 void CHD44780::clearNXDNInt()
 {
-#ifdef USE_ADAFRUIT_DISPLAY
 	adafruitLCDColour(ADAFRUIT_COLOUR::PURPLE);
-#endif
 	m_clockDisplayTimer.stop();           // Stop the clock display
 
 	if (m_rows == 2U && m_cols == 16U) {
