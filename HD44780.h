@@ -41,10 +41,19 @@ enum class ADAFRUIT_COLOUR {
 	ICE
 };
 
-// Defines for the Adafruit Pi LCD interface board
-#ifdef USE_ADAFRUIT_DISPLAY
+// How the HD44780 is connected: to the GPIO pins (4-bit), through the
+// Adafruit i2c 16x2 RGB LCD Pi Plate (an MCP23017), or through a PCF8574
+// 8-bit GPIO extender
+enum class HD44780_TYPE {
+	GPIO,
+	ADAFRUIT,
+	PCF8574
+};
+
+// The wiringPi pin base of the I2C GPIO extender
 #define AF_BASE   100
 
+// The Adafruit Pi LCD interface board's MCP23017 pins
 /*   Not yet used defines (for possible future use)
  *
  *   #define AF_SELECT (AF_BASE +  0)
@@ -69,29 +78,20 @@ enum class ADAFRUIT_COLOUR {
 #define AF_ON     LOW
 #define AF_OFF    HIGH
 
-// #define MCP23017  0x20
-#endif
-
-// Define for HD44780 connected via a PCF8574 GPIO extender
-#ifdef USE_PCF8574_DISPLAY
-#define AF_BASE   100
-
-#define AF_RS     (AF_BASE +  0)
-#define AF_RW     (AF_BASE +  1)
-#define AF_E      (AF_BASE +  2)
-#define AF_BL     (AF_BASE +  3)
-#define AF_D0     (AF_BASE +  4)
-#define AF_D1     (AF_BASE +  5)
-#define AF_D2     (AF_BASE +  6)
-#define AF_D3     (AF_BASE +  7)
-
-// #define PCF8574		0x27
-#endif
+// The PCF8574 GPIO extender's pins
+#define PCF_RS    (AF_BASE +  0)
+#define PCF_RW    (AF_BASE +  1)
+#define PCF_E     (AF_BASE +  2)
+#define PCF_BL    (AF_BASE +  3)
+#define PCF_D0    (AF_BASE +  4)
+#define PCF_D1    (AF_BASE +  5)
+#define PCF_D2    (AF_BASE +  6)
+#define PCF_D3    (AF_BASE +  7)
 
 class CHD44780 : public CDisplay
 {
 public:
-	CHD44780(unsigned int rows, unsigned int cols, const std::vector<unsigned int>& pins, unsigned int i2cAddress, bool pwm, unsigned int pwmPin, unsigned int pwmBright, unsigned int pwmDim, bool displayClock, bool utc, const std::string& dateFormat, const std::string& timeFormat);
+	CHD44780(HD44780_TYPE type, unsigned int rows, unsigned int cols, const std::vector<unsigned int>& pins, unsigned int i2cAddress, bool pwm, unsigned int pwmPin, unsigned int pwmBright, unsigned int pwmDim, bool displayClock, bool utc, const std::string& dateFormat, const std::string& timeFormat);
 	virtual ~CHD44780();
 
 	virtual bool open() override;
@@ -138,6 +138,7 @@ protected:
 	virtual void clockInt(unsigned int ms) override;
 
 private:
+	HD44780_TYPE m_type;
 	std::string  m_callsign;
 	unsigned int m_id;
 	bool         m_duplex;
@@ -169,14 +170,10 @@ private:
 	CTimer       m_dstarScrollTimer;
 */
 
-#ifdef USE_ADAFRUIT_DISPLAY
 	void adafruitLCDSetup();
 	void adafruitLCDColour(ADAFRUIT_COLOUR colour);
-#endif
 
-#ifdef USE_PCF8574_DISPLAY
 	void pcf8574LCDSetup();
-#endif
 };
 
 #endif

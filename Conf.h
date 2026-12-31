@@ -70,6 +70,7 @@ public:
 	std::string  getFrameBufferVT() const;
 
 	// The HD44780 section
+	std::string  getHD44780Type() const;
 	unsigned int getHD44780Rows() const;
 	unsigned int getHD44780Columns() const;
 	std::vector<unsigned int> getHD44780Pins() const;
@@ -147,6 +148,7 @@ private:
 	std::string  m_frameBufferOverlay;
 	std::string  m_frameBufferVT;
 
+	std::string  m_hd44780Type;
 	unsigned int m_hd44780Rows;
 	unsigned int m_hd44780Columns;
 	std::vector<unsigned int> m_hd44780Pins;

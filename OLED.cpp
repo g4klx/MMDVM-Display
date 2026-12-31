@@ -415,7 +415,7 @@ void COLED::clearDMRInt(unsigned int slotNo)
 	m_display.display();
 }
 
-void COLED::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
+void COLED::writeFusionInt(const std::string& source, const std::string& /*dest*/, unsigned char dgid, const std::string& type, const std::string& /*origin*/)
 {
 	m_mode = MODE_YSF;
 
@@ -703,13 +703,13 @@ void COLED::OLED_statusbar()
 		m_display.startscrollleft(0x00, 0x01);
 }
 
-void COLED::writeCPUInt(float temperature, float frequency, float load)
+void COLED::writeCPUInt(float temperature, float /*frequency*/, float /*load*/)
 {
 	m_tempC = temperature;
 	m_tempF = (temperature * 1.8F) + 32.0F;
 }
 
-void COLED::writeIPInt(const std::string& name, const std::string& ipV4, const std::string& ipV6)
+void COLED::writeIPInt(const std::string& /*name*/, const std::string& ipV4, const std::string& ipV6)
 {
 	std::string address;
 

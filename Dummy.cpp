@@ -160,6 +160,6 @@ void CDummy::writeIPInt(const std::string& name, const std::string& ipV4, const 
 	LogDebug("Dummy: writeIPInt called, name=\"%s\", ipV4=\"%s\", ipV6=\"%s\"", name.c_str(), ipV4.c_str(), ipV6.c_str());
 }
 
-void CDummy::clockInt(unsigned int ms)
+void CDummy::clockInt(unsigned int /*ms*/)
 {
 }

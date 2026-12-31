@@ -38,6 +38,7 @@ The wiring ist as follows:
 The relevant part in the MMDVM-Display.ini is like outlined below.
 
 [HD44780]
+Type=GPIO
 Rows=4
 Columns=20
 
@@ -45,16 +46,19 @@ Columns=20
 # rs, strb, d0, d1, d2, d3
 Pins=11,10,0,1,2,3
 
-To compile MMDVM-Display with support for the HD44780 edit the Makefile and identify
-the lines that control the compilation options you need for your hardware, and uncomment the
-lines that match yours, be deleting the # symbol at the beginning of the lines. The hardware
-supported is:
+To compile MMDVM-Display with support for the HD44780 edit the Makefile and uncomment
+the HD44780 lines, by deleting the # symbol at the beginning of the lines. The one build
+supports all of these, chosen by Type= in the [HD44780] section of MMDVM-Display.ini:
 
-- HD44780 compatible display.
+- HD44780 compatible display on the GPIO pins (Type=GPIO, the Pins= line)
 
-- Adafruit i2c 16 x 2 RGB LCD Pi Plate
+- Adafruit i2c 16 x 2 RGB LCD Pi Plate (Type=Adafruit, the I2CAddress= line)
 
-- HD44780 connected via a PCF8574 8-bit GPIO expander IC
+- HD44780 connected via a PCF8574 8-bit GPIO expander IC (Type=PCF8574, the
+  I2CAddress= line)
+
+Without a Type= line, a build made with the older -DUSE_ADAFRUIT_DISPLAY or
+-DUSE_PCF8574_DISPLAY option uses that display, and any other build uses GPIO.
 
 All of these require access to the WiringPi library in order to build and run.
 
@@ -66,12 +70,14 @@ Once that is done, use the following commands:
                            - ADAFRUIT RGB LCD SHIELD -
 
 The Adafruit RGB LCD Shield is available from https://www.adafruit.com/product/714
-I2C is  via the MCP23017 IC. The I2C device address in MMDVM-Display.ini should be set to 0x20.
+I2C is  via the MCP23017 IC. Set Type=Adafruit, and the I2C device address in
+MMDVM-Display.ini should be set to 0x20.
 
                                  - PCF8574 IC -
 
 HD44780 LCDs connected via a PCF8574 Remote 8-Bit I/O Expander are available on
-eBay for very little money! The I2C device address should be set to 0x27.
+eBay for very little money! Set Type=PCF8574, and the I2C device address should be
+set to 0x27.
 
                                    - BEWARE -
 

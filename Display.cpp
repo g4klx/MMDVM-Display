@@ -462,94 +462,94 @@ void CDisplay::clock(unsigned int ms)
 	clockInt(ms);
 }
 
-void CDisplay::clockInt(unsigned int ms)
+void CDisplay::clockInt(unsigned int /*ms*/)
 {
 }
 
-void CDisplay::writeDStarRSSIInt(int rssi)
+void CDisplay::writeDStarRSSIInt(int /*rssi*/)
 {
 }
 
-void CDisplay::writeDStarBERInt(float ber)
+void CDisplay::writeDStarBERInt(float /*ber*/)
 {
 }
 
-void CDisplay::writeDStarTextInt(const std::string& text)
+void CDisplay::writeDStarTextInt(const std::string& /*text*/)
 {
 }
 
-void CDisplay::writeDMRRSSIInt(unsigned int slotNo, int rssi)
+void CDisplay::writeDMRRSSIInt(unsigned int /*slotNo*/, int /*rssi*/)
 {
 }
 
-void CDisplay::writeDMRTAInt(unsigned int slotNo, const std::string& talkerAlias)
+void CDisplay::writeDMRTAInt(unsigned int /*slotNo*/, const std::string& /*talkerAlias*/)
 {
 }
 
-void CDisplay::writeDMRBERInt(unsigned int slotNo, float ber)
+void CDisplay::writeDMRBERInt(unsigned int /*slotNo*/, float /*ber*/)
 {
 }
 
-void CDisplay::writeFusionRSSIInt(int rssi)
+void CDisplay::writeFusionRSSIInt(int /*rssi*/)
 {
 }
 
-void CDisplay::writeFusionBERInt(float ber)
+void CDisplay::writeFusionBERInt(float /*ber*/)
 {
 }
 
-void CDisplay::writeP25RSSIInt(int rssi)
+void CDisplay::writeP25RSSIInt(int /*rssi*/)
 {
 }
 
-void CDisplay::writeP25BERInt(float ber)
+void CDisplay::writeP25BERInt(float /*ber*/)
 {
 }
 
-void CDisplay::writeNXDNRSSIInt(int rssi)
+void CDisplay::writeNXDNRSSIInt(int /*rssi*/)
 {
 }
 
-void CDisplay::writeNXDNBERInt(float ber)
+void CDisplay::writeNXDNBERInt(float /*ber*/)
 {
 }
 
-void CDisplay::writeFMRSSIInt(int rssi)
+void CDisplay::writeFMRSSIInt(int /*rssi*/)
 {
 }
 
-void CDisplay::writeGeneralInt(const std::string& callsign, unsigned int id, bool duplex)
+void CDisplay::writeGeneralInt(const std::string& /*callsign*/, unsigned int /*id*/, bool /*duplex*/)
 {
 }
 
-void CDisplay::writeCPUInt(float temperature, float frequency, float load)
+void CDisplay::writeCPUInt(float /*temperature*/, float /*frequency*/, float /*load*/)
 {
 }
 
-void CDisplay::writeInfoInt(unsigned int rxFrequency, unsigned int txFrequency, const std::string& location)
+void CDisplay::writeInfoInt(unsigned int /*rxFrequency*/, unsigned int /*txFrequency*/, const std::string& /*location*/)
 {
 }
 
-void CDisplay::writeIPInt(const std::string& name, const std::string& ipV4, const std::string& ipV6)
+void CDisplay::writeIPInt(const std::string& /*name*/, const std::string& /*ipV4*/, const std::string& /*ipV6*/)
 {
 }
 
-void CDisplay::writeModesInt(const CHostModes& modes)
+void CDisplay::writeModesInt(const CHostModes& /*modes*/)
 {
 }
 
-void CDisplay::writeProgramsInt(const std::vector<std::string>& running)
+void CDisplay::writeProgramsInt(const std::vector<std::string>& /*running*/)
 {
 }
 
-void CDisplay::writeDMRCallerInt(unsigned int slotNo, unsigned int id)
+void CDisplay::writeDMRCallerInt(unsigned int /*slotNo*/, unsigned int /*id*/)
 {
 }
 
-void CDisplay::writeNXDNCallerInt(unsigned int id)
+void CDisplay::writeNXDNCallerInt(unsigned int /*id*/)
 {
 }
 
-void CDisplay::writeCommandInt(const std::string& command)
+void CDisplay::writeCommandInt(const std::string& /*command*/)
 {
 }

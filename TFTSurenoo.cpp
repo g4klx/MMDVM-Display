@@ -109,7 +109,7 @@ m_lineBuf(nullptr),
 m_screenLayout(screenLayout)
 {
 	assert(serial != nullptr);
-	assert(brightness >= 0U && brightness <= 255U);
+	assert(brightness <= 255U);
 }
 
 CTFTSurenoo::~CTFTSurenoo()
@@ -249,7 +249,7 @@ void CTFTSurenoo::clearDMRInt(unsigned int slotNo)
 	}
 }
 
-void CTFTSurenoo::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
+void CTFTSurenoo::writeFusionInt(const std::string& source, const std::string& /*dest*/, unsigned char dgid, const std::string& type, const std::string& origin)
 {
 	setModeLine(STR_YSF);
 
@@ -310,7 +310,7 @@ void CTFTSurenoo::clearNXDNInt()
 	clearDStarInt();
 }
 
-void CTFTSurenoo::writePOCSAGInt(uint32_t ric, const std::string& message)
+void CTFTSurenoo::writePOCSAGInt(uint32_t /*ric*/, const std::string& /*message*/)
 {
 	setStatusLine(statusLineNo(1), "POCSAG TX");
 
@@ -490,8 +490,6 @@ void CTFTSurenoo::setRotation(unsigned char rotation)
 
 void CTFTSurenoo::setBrightness(unsigned char brightness)
 {
-	assert(brightness >= 0U && brightness <= 255U);
-
 	::snprintf(m_temp, sizeof(m_temp), "BL(%d);", brightness);
 	m_serial->write((unsigned char*)m_temp, (unsigned int)::strlen(m_temp));
 }

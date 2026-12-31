@@ -24,10 +24,13 @@
 #define STBI_NO_HDR
 #define STBI_NO_LINEAR
 // stb_image is vendored unmodified; with PNG only, some of its helpers go
-// unused, and GCC flags false "maybe uninitialized" paths in it
+// unused, and GCC flags false "maybe uninitialized" paths in it. Its 16-bit
+// casts (-Wcast-align, on ARM) are of NULL or of malloc()ed pixel buffers at
+// even offsets, so they are aligned
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wcast-align"
 #if !defined(__clang__)
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif

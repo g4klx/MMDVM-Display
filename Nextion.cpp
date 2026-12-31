@@ -142,7 +142,7 @@ m_nxdnCaller(),
 m_nxdnCallerSet(false)
 {
 	assert(serial != nullptr);
-	assert((brightness >= 0U) && (brightness <= 100U));
+	assert(brightness <= 100U);
 	assert((screenLayout == 0U) || (screenLayout == 2U) || (screenLayout == 3U));
 
 	static const unsigned int feature_set[] = {
@@ -634,7 +634,7 @@ void CNextion::clearDMRInt(unsigned int slotNo)
 	}
 }
 
-void CNextion::writeFusionInt(const std::string& source, const std::string& dest, unsigned char dgid, const std::string& type, const std::string& origin)
+void CNextion::writeFusionInt(const std::string& source, const std::string& /*dest*/, unsigned char dgid, const std::string& type, const std::string& origin)
 {
 	if (m_mode != MODE_YSF) {
 		sendCommand("page YSF");
@@ -1277,11 +1277,8 @@ void CNextion::sendClock()
 
 	::setlocale(LC_TIME,"");
 	char dateText[50U], timeText[50U];
-	// strftime() leaves the buffer undefined when the result does not fit
-	if (::strftime(dateText, 50, m_dateFormat.c_str(), Time) == 0U)
-		dateText[0] = '\0';
-	if (::strftime(timeText, 50, m_timeFormat.c_str(), Time) == 0U)
-		timeText[0] = '\0';
+	CUtils::formatTime(dateText, sizeof(dateText), m_dateFormat, Time);
+	CUtils::formatTime(timeText, sizeof(timeText), m_timeFormat, Time);
 
 	char text[120U];
 	::snprintf(text, sizeof(text), "t2.txt=\"%s %s\"", dateText, timeText);
@@ -1768,7 +1765,7 @@ void CNextion::sendDiskFree()
 // The caller's details, looked up as a call starts (before it is written:
 // writeDMRInt sends them with the caller, as NextionDriver did). Fields not
 // known are sent empty, so none of the last caller's stays.
-void CNextion::writeDMRCallerInt(unsigned int slotNo, unsigned int id)
+void CNextion::writeDMRCallerInt(unsigned int /*slotNo*/, unsigned int id)
 {
 	m_dmrCaller = CIdEntry();
 	m_dmrCallerSet = (m_screenLayout & LAYOUT_DIY) && (m_dmrIds != nullptr);
